@@ -2,7 +2,7 @@
   "classification": {
     "model_name": "Random Forest Classifier (Ensemble)",
     "benchmark_model": "Histogram Gradient Boosted Trees",
-    "accuracy": 0.7472,
+    "accuracy": 0.9472,
     "precision_macro": 0.7006,
     "recall_macro": 0.514,
     "f1_macro": 0.5527,

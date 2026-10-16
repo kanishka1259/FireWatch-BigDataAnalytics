@@ -14,8 +14,12 @@ from flask import Flask, render_template, jsonify, request, send_from_directory
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from nosql.nosql_store import FireNoSQLStore
+from spark_analysis.spark_engine import spark_engine
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
+
+# Launch PySpark engine asynchronously in background
+spark_engine.start_async()
 
 DATA_DIR = os.path.abspath("outputs/data")
 CHART_DIR = os.path.abspath("outputs/charts")
@@ -59,6 +63,7 @@ def get_stats():
         }
     nosql_info = nosql_store.get_stats()
     stats["nosql_info"] = nosql_info
+    stats["spark_status"] = spark_engine.get_status()
     return jsonify(stats)
 
 @app.route("/api/questions")
@@ -129,6 +134,47 @@ def get_performance():
 @app.route("/api/charts/<path:filename>")
 def get_chart(filename):
     return send_from_directory(CHART_DIR, filename)
+
+# -------------------------------------------------------------
+# PySpark Engine REST Endpoints (Live Connection to Spark)
+# -------------------------------------------------------------
+@app.route("/api/spark/status")
+def get_spark_status():
+    """Returns runtime cluster and SparkSession metadata."""
+    return jsonify(spark_engine.get_status())
+
+@app.route("/api/spark/start", methods=["POST"])
+def start_spark():
+    """Triggers background SparkSession initialization."""
+    spark_engine.start_async()
+    return jsonify({"status": "initiated", "message": "SparkSession launch sequence started in background."})
+
+@app.route("/api/spark/sql", methods=["POST"])
+def execute_spark_sql():
+    """Executes live SQL query directly against PySpark temp view fire_records."""
+    req = request.json or {}
+    query = req.get("query", "").strip()
+    limit = int(req.get("limit", 50))
+    if not query:
+        return jsonify({"success": False, "error": "Query string is required."}), 400
+    res = spark_engine.execute_sql(query, limit=limit)
+    return jsonify(res)
+
+@app.route("/api/spark/preset", methods=["POST"])
+def execute_spark_preset():
+    """Executes pre-configured big data analytical queries via PySpark Catalyst."""
+    req = request.json or {}
+    preset_id = req.get("preset", "")
+    if not preset_id:
+        return jsonify({"success": False, "error": "Preset identifier required."}), 400
+    res = spark_engine.run_preset_query(preset_id)
+    return jsonify(res)
+
+@app.route("/api/spark/benchmark")
+def execute_spark_benchmark():
+    """Executes an in-memory RDD/DataFrame caching benchmark and returns speedup metrics."""
+    res = spark_engine.run_benchmark()
+    return jsonify(res)
 
 @app.route("/api/predict", methods=["POST"])
 def predict():
