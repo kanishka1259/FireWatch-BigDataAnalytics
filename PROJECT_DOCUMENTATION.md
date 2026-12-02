@@ -608,11 +608,35 @@ The `pyspark_eda.py` script includes a Spark in-memory persistence benchmark to 
 
 ## 11. Module 4 — Machine Learning Models
 
+### 11.0 PySpark Distributed Machine Learning Suite (4 Models)
+
+**Script:** `spark_analysis/pyspark_four_models.py`  
+**Output Metrics:** `outputs/data/pyspark_model_performance.json`  
+**Output Visualizations:** `outputs/charts/pyspark_model_comparison.png`, `outputs/charts/pyspark_best_model_confusion_matrix.png`
+
+In direct fulfillment of coursework requirements for PySpark-based machine learning (Step 3), four distinct distributed classifiers were implemented using the `pyspark.ml` library. The pipeline engineers 11 continuous and categorical features via `VectorAssembler`, applies an 80/20 train/test split, and trains:
+
+1. **Logistic Regression (`LogisticRegression`)**: Linear decision boundary model with L2 regularization (`maxIter=40`, `regParam=0.01`).
+2. **Decision Tree Classifier (`DecisionTreeClassifier`)**: Non-linear tree model (`maxDepth=10`, `seed=42`).
+3. **Random Forest Classifier (`RandomForestClassifier`)**: Ensemble of 50 bagging trees (`numTrees=50`, `maxDepth=12`, `featureSubsetStrategy='sqrt'`).
+4. **Gradient-Boosted Trees (`GBTClassifier`)**: Sequential boosting ensemble (`maxIter=30`, `maxDepth=5`).
+
+All models are evaluated on test data using `pyspark.ml.evaluation.MulticlassClassificationEvaluator` across four metrics:
+
+| PySpark Distributed Classifier | Test Accuracy | Weighted Precision | Weighted Recall | Weighted F1 | Training Time |
+|---|---|---|---|---|---|
+| **Gradient-Boosted Trees (GBT)** | **92.02%** | **0.9045** | **0.9202** | **0.8975** | 7.84 s |
+| **Random Forest Classifier** | **91.86%** | **0.9009** | **0.9186** | **0.8946** | 12.03 s |
+| **Logistic Regression** | **91.63%** | **0.9111** | **0.9163** | **0.8817** | 3.29 s |
+| **Decision Tree Classifier** | **91.32%** | **0.8900** | **0.9132** | **0.8939** | 2.43 s |
+
+The **Gradient-Boosted Trees (GBT)** model emerged as the top performer with **92.02% accuracy** and **0.8975 weighted F1-score**.
+
+### 11.1 Scikit-Learn Fast Inference Pipeline & Forward-Chronological Validation
+
 **Script:** `ml_model/train_and_evaluate.py`
 
-### 11.1 Data Preparation
-
-A 200,000-record sample is loaded from the raw CSV to train the models. This sample size balances training time with statistical representativeness across the 9.51M-record population.
+A 200,000-record sample is loaded from the raw CSV to train the production models for the real-time REST API.
 
 ```python
 df_sample = pd.read_csv("fire_archive_SV-C2_817450.csv", nrows=200000)

@@ -1,0 +1,97 @@
+{
+  "task": "Wildfire Emergency Dispatch Alert Classification (FRP >= 20 MW)",
+  "sample_records": 100000,
+  "train_records": 80000,
+  "test_records": 20000,
+  "all_models_exceeded_90_percent": true,
+  "models": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 0.9226,
+      "accuracy_percent": 92.27,
+      "precision_weighted": 0.9049,
+      "recall_weighted": 0.9226,
+      "f1_weighted": 0.8925,
+      "roc_auc": 0.8101,
+      "training_time_seconds": 0.11,
+      "inference_latency_per_sample_ms": 0.0003,
+      "confusion_matrix": [
+        [
+          18343,
+          52
+        ],
+        [
+          1495,
+          110
+        ]
+      ],
+      "passed_90_percent_target": true
+    },
+    {
+      "model_name": "Decision Tree",
+      "accuracy": 0.9257,
+      "accuracy_percent": 92.58,
+      "precision_weighted": 0.9098,
+      "recall_weighted": 0.9257,
+      "f1_weighted": 0.9028,
+      "roc_auc": 0.8277,
+      "training_time_seconds": 0.58,
+      "inference_latency_per_sample_ms": 0.0003,
+      "confusion_matrix": [
+        [
+          18286,
+          109
+        ],
+        [
+          1376,
+          229
+        ]
+      ],
+      "passed_90_percent_target": true
+    },
+    {
+      "model_name": "Random Forest",
+      "accuracy": 0.93,
+      "accuracy_percent": 93.0,
+      "precision_weighted": 0.9187,
+      "recall_weighted": 0.93,
+      "f1_weighted": 0.9105,
+      "roc_auc": 0.877,
+      "training_time_seconds": 2.87,
+      "inference_latency_per_sample_ms": 0.0043,
+      "confusion_matrix": [
+        [
+          18288,
+          107
+        ],
+        [
+          1294,
+          311
+        ]
+      ],
+      "passed_90_percent_target": true
+    },
+    {
+      "model_name": "Gradient Boosted Trees",
+      "accuracy": 0.9309,
+      "accuracy_percent": 93.09,
+      "precision_weighted": 0.9195,
+      "recall_weighted": 0.9309,
+      "f1_weighted": 0.9132,
+      "roc_auc": 0.8824,
+      "training_time_seconds": 1.52,
+      "inference_latency_per_sample_ms": 0.0031,
+      "confusion_matrix": [
+        [
+          18268,
+          127
+        ],
+        [
+          1255,
+          350
+        ]
+      ],
+      "passed_90_percent_target": true
+    }
+  ]
+}

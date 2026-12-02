@@ -1,0 +1,91 @@
+{
+  "dataset": "D:\\bigdata_project\\fire_archive_SV-C2_817450.csv",
+  "task": "Binary wildfire dispatch alert classification",
+  "target": "FRP >= 20 MW",
+  "features": [
+    "latitude",
+    "longitude",
+    "brightness",
+    "bright_t31",
+    "brightness_diff",
+    "scan",
+    "track",
+    "hour",
+    "month",
+    "is_day",
+    "confidence_num"
+  ],
+  "frp_is_excluded_from_features": true,
+  "sample_rows": 50000,
+  "train_rows": 39948,
+  "test_rows": 10052,
+  "class_counts": {
+    "0": 46152,
+    "1": 3848
+  },
+  "models_trained": 4,
+  "selection_metric": "weighted F1",
+  "best_model": "Gradient-Boosted Trees",
+  "models": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.9210107441305213,
+      "precision_weighted": 0.9112098750080515,
+      "recall_weighted": 0.9210107441305213,
+      "f1": 0.8867112900758755,
+      "training_seconds": 4.355
+    },
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.921508157580581,
+      "precision_weighted": 0.9009891432326282,
+      "recall_weighted": 0.921508157580581,
+      "f1": 0.9031995126946569,
+      "training_seconds": 3.327
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.9269797055312375,
+      "precision_weighted": 0.9150846747886279,
+      "recall_weighted": 0.9269797055312377,
+      "f1": 0.9042227097826359,
+      "training_seconds": 14.408
+    },
+    {
+      "model": "Gradient-Boosted Trees",
+      "accuracy": 0.9264822920811778,
+      "precision_weighted": 0.9123242487190342,
+      "recall_weighted": 0.9264822920811778,
+      "f1": 0.9049160896343492,
+      "training_seconds": 10.033
+    }
+  ],
+  "best_model_confusion_matrix": {
+    "labels": [
+      "Routine (<20 MW)",
+      "Dispatch (>=20 MW)"
+    ],
+    "cells": [
+      [
+        0,
+        0,
+        9178
+      ],
+      [
+        0,
+        1,
+        57
+      ],
+      [
+        1,
+        0,
+        682
+      ],
+      [
+        1,
+        1,
+        135
+      ]
+    ]
+  }
+}

@@ -85,6 +85,9 @@ class SparkEngine:
                 .master("local[*]") \
                 .config("spark.driver.memory", "3g") \
                 .config("spark.sql.shuffle.partitions", "4") \
+                .config("spark.executor.heartbeatInterval", "60s") \
+                .config("spark.network.timeout", "300s") \
+                .config("spark.rpc.askTimeout", "60s") \
                 .config("spark.ui.enabled", "true") \
                 .config("spark.ui.port", "4040") \
                 .getOrCreate()

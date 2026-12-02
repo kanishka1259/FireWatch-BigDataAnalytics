@@ -62,32 +62,90 @@ An end-to-end Big Data & Machine Learning case study processing **9.51 Million s
 
 ### 1. Requirements
 - Python 3.10+
-- Java 11 / 17 / 21+ (for PySpark)
-- MongoDB (optional, automatic fallback to embedded SQLite document store)
+- Apache Spark 3.5.8 and a compatible Java runtime (Java 11 or 17 recommended)
+- MongoDB is optional; the application falls back to its embedded SQLite store
 
-### 2. Installation
+### 2. Ubuntu / WSL setup
+Run these commands in the Ubuntu terminal from the repository root. When the
+repository is on the Windows `D:` drive, its WSL path is `/mnt/d/bigdata_project`.
+The `fire_archive_SV-C2_817450.csv` dataset is already in the repository root.
+
 ```bash
-pip install pyspark pandas numpy matplotlib seaborn scikit-learn flask pymongo plotly joblib
+cd /mnt/d/bigdata_project
+mkdir -p ~/.venvs
+python3 -m venv ~/.venvs/firewatch
+source ~/.venvs/firewatch/bin/activate
+python -m pip install --upgrade pip
+python -m pip install pyspark==3.5.8 pandas numpy matplotlib seaborn scikit-learn flask pymongo plotly joblib
+
+# Confirm the runtime and source data before running the pipeline.
+java -version
+python -c "import pyspark; print(pyspark.__version__)"
+spark-shell --version
+test -f fire_archive_SV-C2_817450.csv && echo "Dataset found"
 ```
 
-### 3. Run Pipeline
+If creating the virtual environment reports that `venv` is unavailable, install
+Ubuntu's `python3-venv` package, then repeat the setup. Activate
+`~/.venvs/firewatch` again whenever opening a new terminal. Run every project
+command below from the repository root so relative input and output paths
+resolve correctly.
+
+### 3. Run the coursework pipeline
 ```bash
-# Step 1: Run PySpark Preprocessing and EDA
+# Step 1: PySpark processing, feature engineering, and EDA on the full dataset
 python spark_analysis/pyspark_eda.py
 
-# Step 2: Generate Publication-Quality Visualizations
+# Step 2: Scala + Spark RDD transformations, actions, partition/lineage output,
+#         key-value aggregation, and MEMORY_AND_DISK persistence
+spark-shell --master "local[*]" -i spark_analysis/FireWatchRDD.scala
+
+# Step 3: Train four PySpark ML classifiers and write test metrics and charts
+#         This verified demo samples up to 50,000 rows from the full CSV.
+python spark_analysis/pyspark_four_models.py --sample-fraction 0.01 --max-rows 50000
+
+# Step 4: Generate EDA and temporal charts from the exported summaries
 python spark_analysis/generate_visualizations.py
+python spark_analysis/generate_member2_visualizations.py
 
-# Step 3: Train Machine Learning Models & Evaluate Performance
-python ml_model/train_and_evaluate.py
+# Optional: additional temporal analysis and tests
+python spark_analysis/member2_temporal_analysis.py
+python -m unittest tests/test_temporal_analysis.py
+```
 
-# Step 4: Populate NoSQL Document Store
-python nosql/nosql_store.py
+The EDA outputs are written to `outputs/data/`; charts and the PySpark model
+comparison/confusion matrix are written to `outputs/charts/`. The model script
+reports accuracy, weighted precision, weighted recall, and weighted F1, and
+selects the best classifier by weighted F1.
 
-# Step 5: Launch Full-Stack Web Dashboard
+### 4. Launch the web dashboard (optional)
+```bash
 python webapp/app.py
 ```
-Open **[http://localhost:5000](http://localhost:5000)** in your browser.
+Open **[http://localhost:5000](http://localhost:5000)** in your browser. The
+dashboard starts its PySpark service in the background; the first startup can
+take a little time.
+
+### Scala RDD and PySpark ML Coursework Workflow
+
+The Scala script creates an RDD from the CSV, demonstrates `map`, `filter`,
+`flatMap`, `reduceByKey`, key-value aggregation, `count`, `take`, `reduce`, and
+`collect`, prints the partition count and RDD lineage, and persists intermediate
+data with `MEMORY_AND_DISK`. Spark's lineage is the lazy chain of parent
+transformations used to recompute partitions; an action submits that chain as a
+DAG (directed acyclic graph) of stages and tasks, with shuffle operations such as
+`reduceByKey` separating stages. The Spark Web UI exposes the executed DAG.
+Set `FIREWATCH_DATA` to override the default CSV path.
+
+The PySpark ML script prepares thermal, temporal, spatial, and categorical
+features, splits the cached sample into 80% training and 20% testing data, and
+trains exactly four binary dispatch classifiers: Logistic Regression, Decision
+Tree, Random Forest, and Gradient-Boosted Trees. FRP defines whether an event
+requires dispatch (>=20 MW) and is deliberately excluded from the features to
+prevent target leakage. The script reports accuracy, weighted precision,
+weighted recall, and weighted F1, selecting the best model by weighted F1. Its
+metrics are written to `outputs/data/pyspark_model_performance.json`; comparison
+and confusion-matrix charts are written under `outputs/charts/`.
 
 ---
 
