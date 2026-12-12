@@ -7,16 +7,13 @@ __pycache__/
 fire_archive_*.csv
 *.csv.gz
 
-# Trained Model Binaries (> 100MB GitHub limit)
-*.pkl
+# Large Trained Model Binaries (> 100MB GitHub limit)
+ml_model/fire_severity_rf.pkl
 *.joblib
-ml_model/*.pkl
 
-# Databases & local storage
-*.db
+# Local SQLite databases (keep outputs/data/fire_nosql_store.db for free cloud deploy)
 *.sqlite
 *.sqlite3
-outputs/data/*.db
 
 # Virtual environments
 venv/

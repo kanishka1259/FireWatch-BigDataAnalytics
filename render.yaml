@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: nasa-firms-wildfire-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: gunicorn -w 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT webapp.app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: ENABLE_SPARK
+        value: "false"

@@ -16,7 +16,33 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 from nosql.nosql_store import FireNoSQLStore
-from spark_analysis.spark_engine import spark_engine
+
+class _OfflineSparkEngine:
+    status = "OFFLINE"
+    def start_async(self):
+        pass
+    def get_status(self):
+        return {
+            "status": "OFFLINE",
+            "message": "PySpark engine is disabled in lightweight cloud mode (ENABLE_SPARK=false).",
+        }
+    def execute_sql(self, query, limit=50):
+        return {
+            "success": False,
+            "error": "Live PySpark SQL is disabled in lightweight cloud deployment. Run locally with PySpark enabled to execute live SQL queries.",
+        }
+    def run_preset_query(self, preset_id):
+        return self.execute_sql(preset_id)
+    def run_caching_benchmark(self):
+        return {
+            "success": False,
+            "error": "PySpark caching benchmark is disabled in lightweight cloud deployment.",
+        }
+
+try:
+    from spark_analysis.spark_engine import spark_engine
+except Exception:
+    spark_engine = _OfflineSparkEngine()
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 
