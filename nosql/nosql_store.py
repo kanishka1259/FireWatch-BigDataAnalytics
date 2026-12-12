@@ -14,8 +14,9 @@ if sys.platform.startswith('win'):
     sys.stdout.reconfigure(encoding='utf-8')
     sys.stderr.reconfigure(encoding='utf-8')
 
-DB_PATH = "outputs/data/fire_nosql_store.db"
-SAMPLE_JSON = "outputs/data/hotspots_sample.json"
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DB_PATH = os.path.join(PROJECT_ROOT, "outputs", "data", "fire_nosql_store.db")
+SAMPLE_JSON = os.path.join(PROJECT_ROOT, "outputs", "data", "hotspots_sample.json")
 
 class FireNoSQLStore:
     def __init__(self, db_path=DB_PATH):

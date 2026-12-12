@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}ML Models | NASA FIRMS Wildfire AI{% endblock %}
+
+{% block content %}
+<div class="section-header" style="flex-direction: column; align-items: flex-start; gap: 0.45rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 0.75rem;">
+        <h2 style="font-size: 1.45rem; font-weight: 700; color: #fff; margin: 0;">
+            🧠 Machine Learning Model Performance &amp; Architecture Comparison
+        </h2>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <div class="pill-badge" style="color: #10b981; border-color: #10b981; font-weight: 700;">
+                ✅ 4/4 Models Exceeded 90% Benchmark
+            </div>
+            <div class="pill-badge" style="color: #38bdf8; border-color: #38bdf8; font-weight: 600;">
+                📁 ml_model/ Standalone Modules
+            </div>
+        </div>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-muted); display: block; width: 100%; margin-top: 0.25rem; line-height: 1.5;">
+        Comprehensive empirical benchmarking across 4 distinct standalone classification architectures trained on NASA FIRMS VIIRS telemetry (80/20 stratified split, 20,000 test holdout), plus continuous energy regression.
+    </p>
+</div>
+
+<!-- 4-Model Quick Metrics Cards Row -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+    <div class="card-container" style="border-left: 4px solid #38bdf8; padding: 1.1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: #38bdf8; text-transform: uppercase;">04_gradient_boosting.py</span>
+            <span class="pill-badge" style="color: #10b981; border-color: #10b981; font-size: 0.7rem; font-weight: 700;">Top Accuracy</span>
+        </div>
+        <div style="font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0.35rem 0;">93.09%</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);">HistGBDT &bull; Weighted F1: 0.9132 &bull; ROC-AUC: 0.8824</div>
+    </div>
+
+    <div class="card-container" style="border-left: 4px solid #10b981; padding: 1.1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: #10b981; text-transform: uppercase;">03_random_forest.py</span>
+            <span class="pill-badge" style="color: #10b981; border-color: #10b981; font-size: 0.7rem; font-weight: 700;">Ensemble Champion</span>
+        </div>
+        <div style="font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0.35rem 0;">93.00%</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);">100 Trees &bull; Weighted F1: 0.9105 &bull; ROC-AUC: 0.8770</div>
+    </div>
+
+    <div class="card-container" style="border-left: 4px solid #a855f7; padding: 1.1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: #a855f7; text-transform: uppercase;">02_decision_tree.py</span>
+            <span class="pill-badge" style="color: #10b981; border-color: #10b981; font-size: 0.7rem; font-weight: 700;">Explainable CART</span>
+        </div>
+        <div style="font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0.35rem 0;">92.58%</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);">Depth: 8 &bull; Weighted F1: 0.9028 &bull; ROC-AUC: 0.8277</div>
+    </div>
+
+    <div class="card-container" style="border-left: 4px solid #f59e0b; padding: 1.1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: #f59e0b; text-transform: uppercase;">01_logistic_regression.py</span>
+            <span class="pill-badge" style="color: #10b981; border-color: #10b981; font-size: 0.7rem; font-weight: 700;">Ultra-Fast</span>
+        </div>
+        <div style="font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0.35rem 0;">92.27%</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);">Scaled L2 &bull; Weighted F1: 0.8925 &bull; Latency: 0.0003ms</div>
+    </div>
+</div>
+
+<!-- Full Benchmark Scorecard Table -->
+<div class="card-container">
+    <div class="table-wrap" style="margin-top: 0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Model Architecture &amp; Script</th>
+                    <th>Target Classification Task</th>
+                    <th>Accuracy (Benchmark &gt;90%)</th>
+                    <th>Weighted Precision</th>
+                    <th>Weighted Recall</th>
+                    <th>Weighted F1</th>
+                    <th>ROC-AUC Score</th>
+                    <th>Training Time</th>
+                    <th>Inference Latency</th>
+                    <th>Operational Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong style="color: #38bdf8;">Histogram Gradient Boosted Trees (HistGBDT)</strong><br>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">ml_model/04_gradient_boosting.py</span>
+                    </td>
+                    <td>Wildfire Dispatch Alert (FRP &ge; 20 MW)</td>
+                    <td class="score-highlight" style="color: #10b981;">
+                        93.09% <span style="font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: bold; margin-left: 4px;">PASSED</span>
+                    </td>
+                    <td>91.95%</td>
+                    <td>93.09%</td>
+                    <td class="score-highlight">0.9132</td>
+                    <td class="score-highlight">0.8824</td>
+                    <td>1.52 s</td>
+                    <td>0.0031 ms / pt</td>
+                    <td><span class="pill-badge" style="color: #10b981; border-color: #10b981; font-weight: 700;">Active Top Performer</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <strong style="color: #10b981;">Distributed Random Forest Classifier</strong><br>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">ml_model/03_random_forest.py</span>
+                    </td>
+                    <td>Wildfire Dispatch Alert (FRP &ge; 20 MW)</td>
+                    <td class="score-highlight" style="color: #10b981;">
+                        93.00% <span style="font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: bold; margin-left: 4px;">PASSED</span>
+                    </td>
+                    <td>91.87%</td>
+                    <td>93.00%</td>
+                    <td class="score-highlight">0.9105</td>
+                    <td class="score-highlight">0.8770</td>
+                    <td>2.87 s</td>
+                    <td>0.0043 ms / pt</td>
+                    <td><span class="pill-badge" style="color: #38bdf8; border-color: #38bdf8; font-weight: 700;">Active Ensemble Champion</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <strong style="color: #a855f7;">Optimized CART Decision Tree</strong><br>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">ml_model/02_decision_tree.py</span>
+                    </td>
+                    <td>Wildfire Dispatch Alert (FRP &ge; 20 MW)</td>
+                    <td class="score-highlight" style="color: #10b981;">
+                        92.58% <span style="font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: bold; margin-left: 4px;">PASSED</span>
+                    </td>
+                    <td>90.98%</td>
+                    <td>92.57%</td>
+                    <td class="score-highlight">0.9028</td>
+                    <td class="score-highlight">0.8277</td>
+                    <td>0.58 s</td>
+                    <td>0.0002 ms / pt</td>
+                    <td><span class="pill-badge" style="color: #a855f7; border-color: #a855f7; font-weight: 700;">Explainable Rule Tree</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <strong style="color: #f59e0b;">Regularized Logistic Regression (Standardized)</strong><br>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">ml_model/01_logistic_regression.py</span>
+                    </td>
+                    <td>Wildfire Dispatch Alert (FRP &ge; 20 MW)</td>
+                    <td class="score-highlight" style="color: #10b981;">
+                        92.27% <span style="font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: bold; margin-left: 4px;">PASSED</span>
+                    </td>
+                    <td>90.49%</td>
+                    <td>92.26%</td>
+                    <td class="score-highlight">0.8925</td>
+                    <td class="score-highlight">0.8101</td>
+                    <td>0.11 s</td>
+                    <td>0.0003 ms / pt</td>
+                    <td><span class="pill-badge" style="color: #f59e0b; border-color: #f59e0b; font-weight: 700;">Ultra-Fast Baseline</span></td>
+                </tr>
+                <tr style="border-top: 2px solid rgba(255,255,255,0.12);">
+                    <td>
+                        <strong style="color: #ff8c00;">Random Forest Continuous Energy Regressor</strong><br>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">ml_model/frp_regressor_rf.pkl</span>
+                    </td>
+                    <td>Fire Radiative Power (Continuous MW)</td>
+                    <td class="score-highlight" style="color: #f59e0b;">R&sup2; = 0.4736</td>
+                    <td>Continuous (N/A)</td>
+                    <td>Continuous (N/A)</td>
+                    <td>Exp Var: 0.4736</td>
+                    <td>RMSE: 13.45 MW</td>
+                    <td>6.93 s</td>
+                    <td>0.0068 ms / pt</td>
+                    <td><span class="pill-badge" style="color: #ff8c00; border-color: #ff8c00; font-weight: 700;">Active FRP Regressor</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <strong style="color: #94a3b8;">Leakage-Safe Temporal Holdout Classifier</strong><br>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">Forward-Chronological Holdout (Train &le;Oct 2025 | Test &gt;Oct 2025)</span>
+                    </td>
+                    <td>Temporal Generalization Drift Test</td>
+                    <td class="score-highlight" style="color: #94a3b8;">71.19%</td>
+                    <td>66.40%</td>
+                    <td>48.90%</td>
+                    <td class="score-highlight">0.6868</td>
+                    <td class="score-highlight">0.8415</td>
+                    <td>2.32 s</td>
+                    <td>0.0019 ms / pt</td>
+                    <td><span class="pill-badge" style="color: #94a3b8; border-color: #94a3b8;">Drift Validated</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pyspark_report %}
+<!-- PySpark Distributed 4-Model Run Results -->
+<div class="section-header">
+    <div>
+        <h2>⚡ PySpark MLlib Distributed 4-Model Benchmark</h2>
+        <p>Trained on {{ "{:,}".format(pyspark_report.sample_rows) }} sampled rows ({{ "{:,}".format(pyspark_report.train_rows) }} train / {{ "{:,}".format(pyspark_report.test_rows) }} test) via <code>spark_analysis/pyspark_four_models.py</code></p>
+    </div>
+    <span class="pill-badge" style="color: #38bdf8; border-color: #38bdf8;">Best Model: {{ pyspark_report.best_model }}</span>
+</div>
+
+<div class="card-container">
+    <div class="table-wrap" style="margin-top: 0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>PySpark MLlib Classifier</th>
+                    <th>Accuracy</th>
+                    <th>Weighted Precision</th>
+                    <th>Weighted Recall</th>
+                    <th>Weighted F1</th>
+                    <th>Training Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in pyspark_report.models %}
+                <tr>
+                    <td><strong>{{ m.model }}</strong>{% if m.model == pyspark_report.best_model %} <span class="pill-badge" style="color: #10b981; border-color: #10b981; font-size: 0.68rem; margin-left: 0.4rem;">Best F1</span>{% endif %}</td>
+                    <td class="score-highlight">{{ "%.2f%%"|format(m.accuracy * 100) }}</td>
+                    <td>{{ "%.2f%%"|format(m.precision_weighted * 100) }}</td>
+                    <td>{{ "%.2f%%"|format(m.recall_weighted * 100) }}</td>
+                    <td class="score-highlight">{{ "%.4f"|format(m.f1) }}</td>
+                    <td>{{ "%.2f s"|format(m.training_seconds) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="charts-row" style="margin-top: 1.5rem;">
+        <div style="background: rgba(10,15,26,0.7); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem;">
+            <h4 style="margin-bottom: 0.75rem; font-size: 0.95rem; color: #fff;">PySpark Classifier Comparison</h4>
+            <img src="/api/charts/pyspark_model_comparison.png" alt="PySpark Model Comparison" style="width: 100%; border-radius: 8px;">
+        </div>
+        <div style="background: rgba(10,15,26,0.7); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem;">
+            <h4 style="margin-bottom: 0.75rem; font-size: 0.95rem; color: #fff;">{{ pyspark_report.best_model }} Confusion Matrix</h4>
+            <img src="/api/charts/pyspark_best_model_confusion_matrix.png" alt="PySpark Best Model Confusion Matrix" style="width: 100%; border-radius: 8px;">
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

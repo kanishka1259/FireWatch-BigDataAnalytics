@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}WARD Dispatch Simulator | NASA FIRMS Wildfire AI{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>🚀 WARD Real-Time Dispatch Decision Simulator</h2>
+        <p>Test VIIRS satellite sensor attributes against 4 production ML classifiers and continuous FRP regression</p>
+    </div>
+    <div class="pill-badge" style="color: #10b981; border-color: #10b981;">All 4 Models &gt; 92% Accuracy</div>
+</div>
+
+<div class="simulator-split">
+    <!-- Left: Input Form -->
+    <div class="card-container">
+        <div style="margin-bottom: 1rem;">
+            <span style="font-weight: 700; font-size: 1.05rem; color: #ff8c00;">⚡ Satellite Sensor Telemetry Input</span>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">Adjust coordinates, spectral brightness, scan angle, and model architecture</p>
+        </div>
+
+        <form class="pred-form" id="simForm" onsubmit="runSimulation(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Latitude (°)</label>
+                    <input type="number" step="0.001" id="in_lat" class="form-input" value="-12.45">
+                </div>
+                <div class="form-group">
+                    <label>Longitude (°)</label>
+                    <input type="number" step="0.001" id="in_lon" class="form-input" value="28.32">
+                </div>
+                <div class="form-group">
+                    <label>Brightness (I-4, K)</label>
+                    <input type="number" step="0.1" id="in_bright" class="form-input" value="367.4">
+                </div>
+                <div class="form-group">
+                    <label>Bright T31 (I-5, K)</label>
+                    <input type="number" step="0.1" id="in_t31" class="form-input" value="296.2">
+                </div>
+                <div class="form-group">
+                    <label>Scan Angle</label>
+                    <input type="number" step="0.01" id="in_scan" class="form-input" value="0.65">
+                </div>
+                <div class="form-group">
+                    <label>Hour (UTC 0-23)</label>
+                    <input type="number" id="in_hour" class="form-input" value="13">
+                </div>
+                <div class="form-group">
+                    <label>Day / Night</label>
+                    <select id="in_dn" class="form-input">
+                        <option value="1">Daytime (D)</option>
+                        <option value="0">Nighttime (N)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Confidence</label>
+                    <select id="in_conf" class="form-input">
+                        <option value="h">High (h)</option>
+                        <option value="n">Nominal (n)</option>
+                        <option value="l">Low (l)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label style="color: #ff8c00; font-weight: 600; display: flex; align-items: center; justify-content: space-between;">
+                        <span>🧠 Predictive ML Model Architecture</span>
+                        <span style="font-size: 0.72rem; color: #10b981; font-weight: normal;">All 4 Models &gt; 92% Acc</span>
+                    </label>
+                    <select id="in_model" class="form-input" style="border-color: rgba(255, 140, 0, 0.4); background: rgba(18, 25, 43, 0.95); font-weight: 600; color: #fff;">
+                        <option value="all">⚡ Multi-Model Consensus (Run All 4 Models Simultaneously)</option>
+                        <option value="gbdt">🚀 Gradient Boosted Trees (93.09% Acc | HistGBDT)</option>
+                        <option value="rf">🌲 Random Forest Classifier (93.00% Acc | 100 Trees)</option>
+                        <option value="dt">🌳 Decision Tree CART (92.58% Acc | Rule Tree)</option>
+                        <option value="lr">📈 Regularized Logistic Regression (92.27% Acc | Scaled L2)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-predict">
+                <span>🚀 Run Operational Decision Inference</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Right: Inference Output -->
+    <div class="card-container">
+        <div style="margin-bottom: 1rem;">
+            <span style="font-weight: 700; font-size: 1.05rem; color: #38bdf8;">📡 Live WARD Inference Output</span>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">Real-time dispatch directive, cross-model consensus, and probability breakdown</p>
+        </div>
+
+        <div id="resPlaceholder" style="padding: 2.5rem 1.5rem; text-align: center; border: 1px dashed var(--border-subtle); border-radius: 12px; color: var(--text-muted); font-size: 0.9rem;">
+            Configure the satellite telemetry parameters on the left and click <strong>Run Operational Decision Inference</strong> to evaluate all 4 models.
+        </div>
+
+        <div class="result-box" id="resBox" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <span class="tier-badge" id="resTier">Tier 0: Extreme (&ge;50 MW)</span>
+                <div style="display: flex; gap: 0.45rem; align-items: center;">
+                    <span class="pill-badge" id="resModelBadge" style="color: #ff8c00; border-color: #ff8c00; font-size: 0.72rem;">All 4 Models</span>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; color: #38bdf8;" id="resFrp">Pred FRP: 68.4 MW</span>
+                </div>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">Operational Protocol Directive:</div>
+            <div class="dispatch-action" id="resAction">
+                CRITICAL EMERGENCY - Dispatch immediate aerial water/retardant drop
+            </div>
+
+            <div id="consensusBanner" style="margin-top: 0.85rem; padding: 0.65rem 0.85rem; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 1.15rem;">⚖️</span>
+                    <div>
+                        <div style="font-size: 0.82rem; font-weight: 700; color: #fff;" id="consensusVerdict">Consensus Validation Initializing...</div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);">Real-time cross-architecture agreement rate</div>
+                    </div>
+                </div>
+                <div class="pill-badge" id="consensusPill" style="color: #ff4500; border-color: #ff4500; font-weight: 700; font-size: 0.75rem;">Consensus Pending</div>
+            </div>
+
+            <div style="margin-top: 1rem;">
+                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+                    <span>🔬 4-Model Real-Time Comparative Predictions</span>
+                    <span style="color: #10b981; font-size: 0.72rem; text-transform: none;">ml_model/ standalone files</span>
+                </div>
+                <div id="modelsGrid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem;"></div>
+            </div>
+
+            <div style="margin-top: 0.75rem; font-size: 0.75rem; color: var(--text-muted);">
+                Probability Distribution: <span id="resProbs" style="font-family: 'JetBrains Mono', monospace; color: #fff;"></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function runSimulation(e) {
+        e.preventDefault();
+        const modelSelector = document.getElementById('in_model');
+        const selectedModel = modelSelector ? modelSelector.value : 'all';
+
+        const payload = {
+            latitude: parseFloat(document.getElementById('in_lat').value),
+            longitude: parseFloat(document.getElementById('in_lon').value),
+            brightness: parseFloat(document.getElementById('in_bright').value),
+            bright_t31: parseFloat(document.getElementById('in_t31').value),
+            scan: parseFloat(document.getElementById('in_scan').value),
+            hour: parseInt(document.getElementById('in_hour').value),
+            is_day: parseInt(document.getElementById('in_dn').value),
+            confidence: document.getElementById('in_conf').value,
+            model: selectedModel
+        };
+
+        try {
+            const res = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.status !== 'success') {
+                alert("Prediction Error: " + (data.message || 'Unknown error'));
+                return;
+            }
+
+            document.getElementById('resPlaceholder').style.display = 'none';
+            const box = document.getElementById('resBox');
+            const badge = document.getElementById('resTier');
+            const frpElem = document.getElementById('resFrp');
+            const actionElem = document.getElementById('resAction');
+            const probsElem = document.getElementById('resProbs');
+            const modelBadge = document.getElementById('resModelBadge');
+            const verdictElem = document.getElementById('consensusVerdict');
+            const pillElem = document.getElementById('consensusPill');
+            const gridElem = document.getElementById('modelsGrid');
+
+            box.style.display = 'block';
+            badge.innerText = data.predicted_tier;
+            badge.style.backgroundColor = data.color;
+            badge.style.color = '#fff';
+
+            if (modelBadge) {
+                modelBadge.innerText = (data.selected_model === 'all')
+                    ? '⚡ All 4 Models'
+                    : (data.selected_model_name || data.selected_model.toUpperCase());
+            }
+
+            frpElem.innerText = `Pred FRP: ${data.predicted_frp_mw} MW`;
+            actionElem.innerText = data.action_protocol;
+            actionElem.style.borderLeftColor = data.color;
+
+            if (data.consensus) {
+                if (verdictElem) verdictElem.innerText = data.consensus.verdict;
+                if (pillElem) {
+                    pillElem.innerText = `${data.consensus.votes_dispatch}/${data.consensus.total_models} Dispatch (${data.consensus.consensus_rate_pct}%)`;
+                    pillElem.style.color = data.consensus.consensus_alert ? '#ff4500' : '#10b981';
+                    pillElem.style.borderColor = data.consensus.consensus_alert ? '#ff4500' : '#10b981';
+                }
+            }
+
+            if (gridElem && data.models_comparison) {
+                gridElem.innerHTML = '';
+                const modelsOrder = ['gbdt', 'rf', 'dt', 'lr'];
+                modelsOrder.forEach(key => {
+                    const m = data.models_comparison[key];
+                    if (!m) return;
+                    const isSelected = (data.selected_model === key || data.selected_model === 'all');
+                    const card = document.createElement('div');
+                    card.style.cssText = `
+                        padding: 0.65rem 0.75rem;
+                        border-radius: 8px;
+                        background: ${isSelected ? 'rgba(255, 69, 0, 0.09)' : 'rgba(255, 255, 255, 0.03)'};
+                        border: 1px solid ${isSelected ? 'rgba(255, 69, 0, 0.5)' : 'rgba(255, 255, 255, 0.08)'};
+                        display: flex;
+                        flex-direction: column;
+                        gap: 0.25rem;
+                        transition: all 0.2s ease;
+                    `;
+                    const alertBadge = m.prediction === 1
+                        ? `<span style="display:inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; background: rgba(255, 69, 0, 0.22); color: #ff6b4a; border: 1px solid rgba(255, 69, 0, 0.4);">🚨 DISPATCH ALERT (&ge;20MW)</span>`
+                        : `<span style="display:inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);">🛡️ ROUTINE (&lt;20MW)</span>`;
+
+                    card.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 700; font-size: 0.78rem; color: #fff;">${m.model_name}</span>
+                            <span style="font-size: 0.7rem; color: #38bdf8; font-weight: 700; font-family: 'JetBrains Mono', monospace;">Acc: ${m.accuracy_benchmark}</span>
+                        </div>
+                        <div style="margin: 0.2rem 0;">${alertBadge}</div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">
+                            <span>P(Alert): <strong style="color: #fff;">${m.prob_dispatch_pct}%</strong></span>
+                            <span>⚡ ${m.latency_ms} ms</span>
+                        </div>
+                    `;
+                    gridElem.appendChild(card);
+                });
+            }
+
+            if (probsElem && data.class_probabilities) {
+                const probs = Object.entries(data.class_probabilities)
+                    .map(([k, v]) => `${k.split(' ')[0]}: ${v}%`).join(' | ');
+                probsElem.innerText = probs;
+            }
+        } catch (err) {
+            alert("Inference error: " + err);
+        }
+    }
+</script>
+{% endblock %}
+

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}WARD Protocols | NASA FIRMS Wildfire AI{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>📋 Operational Intelligence Framework &amp; Decision Protocols</h2>
+        <p>Interactive scientific inquiry and autonomous dispatch directives formulated from 9.5M satellite observations</p>
+    </div>
+    <button onclick="toggleProtocolView()" class="pill-badge" id="btnProtocolToggle" style="cursor: pointer; background: rgba(56, 189, 248, 0.08); border-color: #38bdf8; color: #38bdf8;">
+        📑 View All Protocols (Grid Mode)
+    </button>
+</div>
+
+<div class="protocol-console" id="protocolConsoleWrap">
+    <!-- Segmented Tabs Navigation -->
+    <div class="protocol-tabs">
+        <button class="protocol-tab active" onclick="selectProtocol(0)">
+            <span class="tab-badge">01</span>
+            <span>Spatiotemporal Dynamics</span>
+        </button>
+        <button class="protocol-tab" onclick="selectProtocol(1)">
+            <span class="tab-badge">02</span>
+            <span>Diurnal vs. Nocturnal</span>
+        </button>
+        <button class="protocol-tab" onclick="selectProtocol(2)">
+            <span class="tab-badge">03</span>
+            <span>Land Cover &amp; Flares</span>
+        </button>
+        <button class="protocol-tab" onclick="selectProtocol(3)">
+            <span class="tab-badge">04</span>
+            <span>Spectral Radiative Flux</span>
+        </button>
+        <button class="protocol-tab" onclick="selectProtocol(4)">
+            <span class="tab-badge">05</span>
+            <span>WARD Rapid Dispatch</span>
+        </button>
+    </div>
+
+    <!-- Dynamic Showcase Display -->
+    <div class="protocol-showcase" id="protocolShowcase">
+        <div class="protocol-card">
+            <span class="protocol-pill" id="protoCategory" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">
+                🌍 Question 1: Spatiotemporal Wildfire Dynamics
+            </span>
+            <h3 id="protoTitle" style="font-size: 1.25rem; font-weight: 700; color: #fff;">
+                Global Fire Hotspot Seasonality &amp; Peak Energy Spikes
+            </h3>
+            <p id="protoBody" style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;">
+                What is the monthly and diurnal temporal distribution of global fire hotspots, and when do extreme thermal energy spikes occur across hemispheric biomes?
+            </p>
+            <div class="protocol-stat-chips" id="protoChips"></div>
+        </div>
+
+        <div class="protocol-card" id="protoDirectiveCard" style="border-left: 4px solid #ff4500;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="protocol-pill" id="protoDirectiveBadge" style="background: rgba(255, 69, 0, 0.15); color: #ff8c00; border: 1px solid rgba(255, 69, 0, 0.3);">
+                    ⚡ TACTICAL ESCALATION DIRECTIVE
+                </span>
+                <span id="protoPriority" style="font-size: 0.75rem; font-weight: 700; color: #ff4500; font-family: 'JetBrains Mono', monospace;">LEVEL 1: CRITICAL</span>
+            </div>
+            <div>
+                <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">Operational Directive &amp; Resource Allocation:</div>
+                <p id="protoDecision" style="font-size: 0.92rem; color: #f1f5f9; line-height: 1.6; font-weight: 500;"></p>
+            </div>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.78rem; color: #94a3b8;" id="protoResource"></div>
+        </div>
+    </div>
+
+    <!-- Alternative Full Grid View -->
+    <div class="protocol-all-grid" id="protocolAllGrid">
+        <div class="protocol-card">
+            <span class="protocol-pill" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8;">Frame Question 1</span>
+            <h4 style="font-size: 1.05rem; font-weight: 700;">Spatiotemporal Wildfire Dynamics</h4>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">What is the monthly and diurnal temporal distribution of global fire hotspots, and when do peak thermal energy spikes occur?</p>
+            <div style="background: rgba(56, 189, 248, 0.06); border-left: 3px solid #38bdf8; padding: 0.6rem; border-radius: 4px; font-size: 0.8rem;">
+                <strong>Operational Decision:</strong> Global fire incidence peaks strongly between July and October (1.45M fires/month). High-altitude aerial surveillance patrols scale by 300% during this window across Northern boreal zones.
+            </div>
+        </div>
+        <div class="protocol-card">
+            <span class="protocol-pill" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">Frame Question 2</span>
+            <h4 style="font-size: 1.05rem; font-weight: 700;">Diurnal vs. Nocturnal Energetics</h4>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">How does Fire Radiative Power (FRP) and flaming intensity vary between day and night satellite overpasses?</p>
+            <div style="background: rgba(245, 158, 11, 0.06); border-left: 3px solid #f59e0b; padding: 0.6rem; border-radius: 4px; font-size: 0.8rem;">
+                <strong>Operational Decision:</strong> Nighttime fires represent ~23.8% of detections, but any nocturnal event with FRP &ge; 30 MW indicates an aggressive crown fire breaching nighttime humidity barriers, triggering immediate priority escalation.
+            </div>
+        </div>
+        <div class="protocol-card">
+            <span class="protocol-pill" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">Frame Question 3</span>
+            <h4 style="font-size: 1.05rem; font-weight: 700;">Land Cover Source &amp; Flare Screening</h4>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">What proportion of hotspots represent genuine wildfires versus industrial flaring or volcanic activity?</p>
+            <div style="background: rgba(16, 185, 129, 0.06); border-left: 3px solid #10b981; padding: 0.6rem; border-radius: 4px; font-size: 0.8rem;">
+                <strong>Operational Decision:</strong> 90.1% are vegetation fires, while 8.9% are static industrial gas flares. Deploying geographic masking filters prevents false emergency dispatch mobilizations to oil refineries and gas fields.
+            </div>
+        </div>
+        <div class="protocol-card">
+            <span class="protocol-pill" style="background: rgba(168, 85, 247, 0.12); color: #a855f7;">Frame Question 4</span>
+            <h4 style="font-size: 1.05rem; font-weight: 700;">Spectral Radiative Contrast Analysis</h4>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">How strongly do VIIRS spectral brightness temperatures (I-4 vs I-5) correlate with physical Fire Radiative Power (FRP)?</p>
+            <div style="background: rgba(168, 85, 247, 0.06); border-left: 3px solid #a855f7; padding: 0.6rem; border-radius: 4px; font-size: 0.8rem;">
+                <strong>Operational Decision:</strong> Channel I-4 (4&mu;m) brightness and the differential (Brightness - Bright_T31) exhibit a strong positive correlation (r = +0.658) with FRP, proving that spectral thermal contrast is the premier physical predictor for fire energy release.
+            </div>
+        </div>
+        <div class="protocol-card">
+            <span class="protocol-pill" style="background: rgba(239, 68, 68, 0.12); color: #ef4444;">Frame Question 5</span>
+            <h4 style="font-size: 1.05rem; font-weight: 700;">WARD Rapid Dispatch Framework</h4>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">Where are persistent extreme fire clusters concentrated, and how does this define the operational dispatch framework?</p>
+            <div style="background: rgba(239, 68, 68, 0.06); border-left: 3px solid #ef4444; padding: 0.6rem; border-radius: 4px; font-size: 0.8rem;">
+                <strong>Operational Decision:</strong> The <strong>Wildfire Alert &amp; Rapid Dispatch (WARD) Framework</strong> defines four triage levels: Tier 0 (&ge;50 MW) for instant water bombers, Tier 1 (20-50 MW) for ground brigades, Tier 2 (5-20 MW) for local ranger watch, and Tier 3 (&lt;5 MW) for satellite monitoring.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const protocols = [
+        {
+            category: "🌍 Question 1: Spatiotemporal Wildfire Dynamics",
+            title: "Global Fire Hotspot Seasonality & Peak Energy Spikes",
+            body: "What is the monthly and diurnal temporal distribution of global fire hotspots, and when do peak thermal energy spikes occur across hemispheric biomes?",
+            chips: [
+                { label: "Peak Month Volume:", val: "Jan 2026 (1.53M)" },
+                { label: "Peak Radiative Power:", val: "Jun 2026 (10.32 MW)" },
+                { label: "Busiest Single Day:", val: "2025-10-16 (66,867)" },
+                { label: "Active Days:", val: "223 / 262 (39 Gap Days)" }
+            ],
+            badge: "⚡ TACTICAL ESCALATION DIRECTIVE",
+            priority: "LEVEL 1: CRITICAL",
+            borderColor: "#ff4500",
+            decision: "Global fire incidence peaks strongly between July and October (1.45M fires/month). High-altitude aerial surveillance patrols should scale by 300% during this window across Northern boreal zones, pre-positioning air tankers in high-risk zones.",
+            resource: "Airborne water-tankers & high-altitude UAV patrols dynamically scaled across high-latitude boreal corridors."
+        },
+        {
+            category: "🌓 Question 2: Diurnal vs. Nocturnal Energetics",
+            title: "Diurnal Convective Cycle & Nighttime Burn Escalation",
+            body: "How does Fire Radiative Power (FRP) and flaming intensity vary between day and night satellite overpasses, and what thresholds indicate humidity barrier collapse?",
+            chips: [
+                { label: "Daytime Hotspots:", val: "7,246,710 (76.19%)" },
+                { label: "Nighttime Hotspots:", val: "2,264,692 (23.81%)" },
+                { label: "UTC Peak Window:", val: "11:00–12:00 UTC (2.85M)" },
+                { label: "Nocturnal Threshold:", val: "FRP ≥ 30 MW" }
+            ],
+            badge: "🌙 NOCTURNAL CROWN FIRE ALERT",
+            priority: "LEVEL 0: EMERGENCY",
+            borderColor: "#f59e0b",
+            decision: "Nighttime fires represent ~23.8% of detections, but any nocturnal event with FRP ≥ 30 MW indicates an aggressive crown fire that has breached nightly atmospheric humidity suppression barriers, triggering immediate priority escalation.",
+            resource: "Night-vision equipped aerial suppression helicopters and perimeter containment bulldozers deployed immediately."
+        },
+        {
+            category: "🌲 Question 3: Land Cover Source & Flare Screening",
+            title: "Vegetation Hotspots vs. Static Industrial Gas Flares",
+            body: "What proportion of hotspots represent genuine forest/vegetation wildfires versus industrial gas flaring and volcanic activity?",
+            chips: [
+                { label: "Vegetation Wildfires:", val: "90.1% of Detections" },
+                { label: "Static Gas Flaring:", val: "8.9% (Industrial)" },
+                { label: "Offshore/Volcanic:", val: "1.0% Combined" },
+                { label: "False Dispatch Prevented:", val: "~845,000 Alerts" }
+            ],
+            badge: "🛡️ SPATIAL MASKING PROTOCOL",
+            priority: "LEVEL 3: SUPPRESSION",
+            borderColor: "#10b981",
+            decision: "90.1% are genuine vegetation fires, while 8.9% are static industrial gas flares. Deploying automated geographic masking filters prevents false emergency dispatch mobilizations to oil refineries and gas fields.",
+            resource: "Automated spatial exclusion polygon filters applied at ingestion pipeline before dispatch queue generation."
+        },
+        {
+            category: "🌡️ Question 4: Spectral Radiative Flux Calibration",
+            title: "VIIRS Multi-Band Thermal Contrast & Radiative Flux",
+            body: "How strongly do VIIRS spectral brightness temperatures (I-4 at 3.74µm vs I-5 at 11.45µm) correlate with physical Fire Radiative Power (FRP)?",
+            chips: [
+                { label: "Channel I-4 vs FRP:", val: "r = +0.624 (Pearson)" },
+                { label: "Differential (I4 - I5):", val: "r = +0.658 (Premier)" },
+                { label: "Sensor Resolution:", val: "375m Ground Pixel" },
+                { label: "Max Brightness:", val: "503.7 K" }
+            ],
+            badge: "🔬 SENSOR RADIOMETRY DIRECTIVE",
+            priority: "LEVEL 2: CALIBRATED",
+            borderColor: "#a855f7",
+            decision: "Channel I-4 (4µm) brightness and the differential (Brightness - Bright_T31) exhibit a strong positive correlation (r = +0.658) with FRP, demonstrating that spectral thermal contrast is the premier physical predictor for fire energy release.",
+            resource: "Differential temperature features fed directly into machine learning inference pipeline as primary continuous predictors."
+        },
+        {
+            category: "🚨 Question 5: WARD Autonomous Rapid Dispatch Matrix",
+            title: "Wildfire Alert & Rapid Dispatch (WARD) Operational Triage",
+            body: "Where are persistent extreme fire clusters concentrated, and how does this define the operational autonomous dispatch framework?",
+            chips: [
+                { label: "Tier 0 (Extreme):", val: "≥ 50 MW (Water Drop)" },
+                { label: "Tier 1 (High):", val: "20–50 MW (Ground Crew)" },
+                { label: "Tier 2 (Moderate):", val: "5–20 MW (Ranger Watch)" },
+                { label: "Tier 3 (Low):", val: "< 5 MW (Surveillance)" }
+            ],
+            badge: "🚨 RAPID DISPATCH STANDARD (WARD)",
+            priority: "TRIAGE PROTOCOL READY",
+            borderColor: "#ef4444",
+            decision: "The Wildfire Alert & Rapid Dispatch (WARD) Framework establishes automated four-tier triage: Tier 0 (≥50 MW) for instant water bombers, Tier 1 (20-50 MW) for ground brigades, Tier 2 (5-20 MW) for local ranger watch, and Tier 3 (<5 MW) for satellite monitoring.",
+            resource: "Automated API webhook alerts routed directly to municipal emergency dispatch centers and aerial air-tanker wings."
+        }
+    ];
+
+    function selectProtocol(idx) {
+        const tabs = document.querySelectorAll('.protocol-tab');
+        tabs.forEach((t, i) => {
+            if (i === idx) t.classList.add('active');
+            else t.classList.remove('active');
+        });
+
+        const p = protocols[idx];
+        document.getElementById('protoCategory').innerText = p.category;
+        document.getElementById('protoTitle').innerText = p.title;
+        document.getElementById('protoBody').innerText = p.body;
+
+        const chipsWrap = document.getElementById('protoChips');
+        chipsWrap.innerHTML = p.chips.map(c =>
+            `<div class="stat-chip"><span>${c.label}</span> <span class="stat-chip-val">${c.val}</span></div>`
+        ).join('');
+
+        document.getElementById('protoDirectiveBadge').innerText = p.badge;
+        document.getElementById('protoPriority').innerText = p.priority;
+        document.getElementById('protoDecision').innerText = p.decision;
+        document.getElementById('protoResource').innerHTML = `<strong>Deployment Target:</strong> ${p.resource}`;
+        document.getElementById('protoDirectiveCard').style.borderLeftColor = p.borderColor;
+
+        const showcase = document.getElementById('protocolShowcase');
+        showcase.style.animation = 'none';
+        showcase.offsetHeight;
+        showcase.style.animation = 'fadeInSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1)';
+    }
+
+    let isGridMode = false;
+    function toggleProtocolView() {
+        isGridMode = !isGridMode;
+        const showcase = document.getElementById('protocolShowcase');
+        const grid = document.getElementById('protocolAllGrid');
+        const tabs = document.querySelector('.protocol-tabs');
+        const btn = document.getElementById('btnProtocolToggle');
+
+        if (isGridMode) {
+            showcase.style.display = 'none';
+            tabs.style.display = 'none';
+            grid.classList.add('active');
+            btn.innerText = "🖥️ Interactive Console Mode";
+        } else {
+            showcase.style.display = 'grid';
+            tabs.style.display = 'flex';
+            grid.classList.remove('active');
+            btn.innerText = "📑 View All Protocols (Grid Mode)";
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => selectProtocol(0));
+</script>
+{% endblock %}
+

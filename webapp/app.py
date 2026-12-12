@@ -12,19 +12,22 @@ import pandas as pd
 from flask import Flask, render_template, jsonify, request, send_from_directory
 
 # Add project root to sys.path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.append(PROJECT_ROOT)
 from nosql.nosql_store import FireNoSQLStore
 from spark_analysis.spark_engine import spark_engine
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 
-# Launch PySpark engine asynchronously in background
-spark_engine.start_async()
+# Launch PySpark engine asynchronously in background (can be toggled via ENABLE_SPARK)
+if os.environ.get("ENABLE_SPARK", "true").lower() == "true":
+    spark_engine.start_async()
 
-DATA_DIR = os.path.abspath("outputs/data")
+DATA_DIR = os.path.join(PROJECT_ROOT, "outputs", "data")
 import time
-CHART_DIR = os.path.abspath("outputs/charts")
-MODEL_DIR = os.path.abspath("ml_model")
+CHART_DIR = os.path.join(PROJECT_ROOT, "outputs", "charts")
+MODEL_DIR = os.path.join(PROJECT_ROOT, "ml_model")
 
 # Load all 4 ML Models (>90% accuracy benchmark) & Continuous Regressor
 ML_MODELS = {}
@@ -96,7 +99,39 @@ nosql_store = FireNoSQLStore()
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", active_page="overview")
+
+@app.route("/spark")
+def spark_page():
+    return render_template("spark.html", active_page="spark")
+
+@app.route("/map")
+def map_page():
+    return render_template("map.html", active_page="map")
+
+@app.route("/simulator")
+def simulator_page():
+    return render_template("simulator.html", active_page="simulator")
+
+@app.route("/protocols")
+def protocols_page():
+    return render_template("protocols.html", active_page="protocols")
+
+@app.route("/analytics")
+def analytics_page():
+    return render_template("analytics.html", active_page="analytics")
+
+@app.route("/models")
+def models_page():
+    pyspark_report = None
+    report_path = os.path.join(DATA_DIR, "pyspark_model_performance.json")
+    if os.path.exists(report_path):
+        try:
+            with open(report_path, "r", encoding="utf-8") as f:
+                pyspark_report = json.load(f)
+        except Exception:
+            pyspark_report = None
+    return render_template("models.html", active_page="models", pyspark_report=pyspark_report)
 
 @app.route("/api/stats")
 def get_stats():
@@ -443,8 +478,9 @@ def predict():
         return jsonify({"status": "error", "message": str(e)}), 400
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
     print("=" * 60)
     print("🚀 Starting NASA FIRMS Full-Stack Web Dashboard")
-    print("   URL: http://127.0.0.1:5000")
+    print(f"   URL: http://127.0.0.1:{port}")
     print("=" * 60)
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=port, debug=False)

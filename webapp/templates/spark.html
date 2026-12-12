@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}Spark SQL Studio | NASA FIRMS Wildfire AI{% endblock %}
+
+{% block content %}
+<div class="section-header" id="spark-section">
+    <div>
+        <h2>⚡ Live Apache Spark Big Data Engine &amp; SQL Studio</h2>
+        <p>Real-time distributed computation against 9.51M satellite records via PySpark Catalyst Optimizer &amp; Spark SQL</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+        <span class="pill-badge" id="spark-parallelism-pill">⚡ Engine: Active</span>
+        <a href="http://localhost:4040" target="_blank" class="pill-badge" style="color: #38bdf8; text-decoration: none; border-color: rgba(56,189,248,0.4);">🌐 Open Spark Web UI</a>
+        <button onclick="checkSparkStatus(true)" class="pill-badge" style="cursor: pointer; background: rgba(255,255,255,0.06); color:#f8fafc;">🔄 Ping Engine</button>
+    </div>
+</div>
+
+<div class="card-container" style="border-color: rgba(56, 189, 248, 0.35); box-shadow: 0 10px 30px -5px rgba(0,0,0,0.5);">
+
+    <!-- Cluster Status Banner -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle);">
+        <div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Spark Master</div>
+            <div style="font-size: 0.92rem; font-weight: 700; color: #fff; font-family: 'JetBrains Mono', monospace;" id="sp-master">local[*] (All CPU Cores)</div>
+        </div>
+        <div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Default Parallelism</div>
+            <div style="font-size: 0.92rem; font-weight: 700; color: #38bdf8; font-family: 'JetBrains Mono', monospace;" id="sp-parallelism">8 Virtual Slots</div>
+        </div>
+        <div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Driver Memory</div>
+            <div style="font-size: 0.92rem; font-weight: 700; color: #f59e0b; font-family: 'JetBrains Mono', monospace;">3.0 GB Heap</div>
+        </div>
+        <div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Temporary View</div>
+            <div style="font-size: 0.92rem; font-weight: 700; color: #10b981; font-family: 'JetBrains Mono', monospace;">fire_records (9.51M)</div>
+        </div>
+        <div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Application ID</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: #c084fc; font-family: 'JetBrains Mono', monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" id="sp-appid">app-local-session</div>
+        </div>
+    </div>
+
+    <!-- Preset Queries Selector -->
+    <div style="margin-bottom: 1rem;">
+        <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em;">
+            Analytical Presets (Catalyst Optimized):
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <button onclick="loadPreset('diurnal_analysis')" class="pill-badge spark-preset-btn" style="cursor: pointer; background: rgba(255, 140, 0, 0.12); border-color: rgba(255, 140, 0, 0.4); color: #ff8c00;">🌅 Diurnal Cycle (Day vs Night)</button>
+            <button onclick="loadPreset('extreme_fires')" class="pill-badge spark-preset-btn" style="cursor: pointer; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); color: #f87171;">🚨 Extreme Wildfires (FRP &ge; 50MW)</button>
+            <button onclick="loadPreset('confidence_distribution')" class="pill-badge spark-preset-btn" style="cursor: pointer; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">🛰️ Confidence Rating Breakdown</button>
+            <button onclick="loadPreset('top_hotspots')" class="pill-badge spark-preset-btn" style="cursor: pointer; background: rgba(168, 85, 247, 0.12); border-color: rgba(168, 85, 247, 0.4); color: #c084fc;">🌍 Top 10 High-Energy Hotspots</button>
+        </div>
+    </div>
+
+    <!-- SQL Input & Actions -->
+    <div style="margin-bottom: 1.25rem;">
+        <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 0.35rem;">
+            PySpark SQL Query Console (Direct DataFrame Evaluation):
+        </label>
+        <textarea id="spark-sql-input" rows="3" class="form-input" style="width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; line-height: 1.4; resize: vertical;" spellcheck="false">SELECT daynight, count(*) as fire_count, round(avg(frp), 2) as avg_frp, round(max(frp), 2) as max_frp, round(avg(brightness), 2) as avg_brightness FROM fire_records GROUP BY daynight ORDER BY fire_count DESC</textarea>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem; flex-wrap: wrap; align-items: center;">
+            <button onclick="runSparkSQL()" id="btn-run-spark" class="btn-predict" style="margin: 0; padding: 0.65rem 1.4rem; background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);">
+                <span id="btn-spark-spinner" style="display: none;">⏳</span> <span>⚡ Execute Distributed PySpark Query</span>
+            </button>
+            <button onclick="runSparkBenchmark()" id="btn-run-benchmark" class="pill-badge" style="cursor: pointer; padding: 0.65rem 1.2rem; background: rgba(16, 185, 129, 0.15); border-color: #10b981; color: #10b981; font-weight: 700; font-size: 0.85rem;">
+                <span id="btn-bench-spinner" style="display: none;">⏳</span> <span>🚀 Run In-Memory Caching Benchmark</span>
+            </button>
+            <span id="spark-exec-time" style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: #38bdf8; margin-left: auto;"></span>
+        </div>
+    </div>
+
+    <!-- Split: Live Results Table & Catalyst Optimizer Physical Plan -->
+    <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem;">
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: #fff; text-transform: uppercase;">
+                    📊 Execution Output (<span id="spark-row-count">0</span> rows returned)
+                </span>
+            </div>
+            <div id="spark-results-wrap" style="max-height: 360px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: 8px; background: rgba(10, 15, 26, 0.8);">
+                <table id="spark-results-table">
+                    <thead><tr id="spark-table-head"><th>Column</th></tr></thead>
+                    <tbody id="spark-table-body">
+                        <tr><td style="color: var(--text-muted); font-style: italic;">Ready to execute. Click "Execute Distributed PySpark Query" to run against 9.5M records.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: #ff8c00; text-transform: uppercase;">
+                    🔬 Catalyst Physical DAG Plan (explain)
+                </span>
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Spark Physical Engine Plan</span>
+            </div>
+            <div id="spark-plan-viewer" style="height: 360px; overflow: auto; padding: 0.8rem; background: rgba(7, 10, 18, 0.95); border: 1px solid rgba(255, 140, 0, 0.3); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #a5f3fc; white-space: pre-wrap; line-height: 1.45;">Catalyst Physical DAG plan will display here upon query execution.</div>
+        </div>
+    </div>
+
+    <!-- In-Memory Benchmark Output Box -->
+    <div id="spark-benchmark-box" style="display: none; margin-top: 1.25rem; padding: 1.1rem; border-radius: 10px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span style="font-weight: 700; color: #10b981; font-size: 0.95rem;">🚀 PySpark In-Memory RDD/DataFrame Caching Benchmark</span>
+            <span class="pill-badge" style="color: #10b981; border-color: #10b981;" id="bench-speedup-badge">12.0x FASTER</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 0.75rem;">
+            <div style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 6px;">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Pass 1: Uncached Disk Scan</div>
+                <div style="font-size: 1.25rem; font-weight: 700; color: #f87171;" id="bench-uncached">-- s</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 6px;">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Pass 2: RAM In-Memory Cached</div>
+                <div style="font-size: 1.25rem; font-weight: 700; color: #34d399;" id="bench-cached">-- s</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 6px;">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Storage Level</div>
+                <div style="font-size: 1.05rem; font-weight: 700; color: #38bdf8;" id="bench-storage">StorageLevel.MEMORY_ONLY</div>
+            </div>
+        </div>
+        <p style="font-size: 0.8rem; color: #cbd5e1; margin-top: 0.65rem;" id="bench-summary"></p>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function loadPreset(presetId) {
+        const btnSpinner = document.getElementById('btn-spark-spinner');
+        const timeEl = document.getElementById('spark-exec-time');
+        try {
+            btnSpinner.style.display = 'inline-block';
+            timeEl.innerText = 'Executing on Apache Spark...';
+
+            const res = await fetch('/api/spark/preset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ preset: presetId })
+            });
+            const data = await res.json();
+            btnSpinner.style.display = 'none';
+
+            if (data.success) {
+                if (data.sql_query) {
+                    document.getElementById('spark-sql-input').value = data.sql_query;
+                }
+                renderSparkResults(data);
+            } else {
+                alert("Spark Query Error: " + (data.error || "Execution failed"));
+            }
+        } catch (err) {
+            btnSpinner.style.display = 'none';
+            alert("Failed to execute preset query: " + err);
+        }
+    }
+
+    async function runSparkSQL() {
+        const sql = document.getElementById('spark-sql-input').value.trim();
+        if (!sql) {
+            alert("Please enter a SQL query.");
+            return;
+        }
+
+        const btnSpinner = document.getElementById('btn-spark-spinner');
+        const timeEl = document.getElementById('spark-exec-time');
+
+        try {
+            btnSpinner.style.display = 'inline-block';
+            timeEl.innerText = 'Executing on Apache Spark...';
+
+            const res = await fetch('/api/spark/sql', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: sql, limit: 50 })
+            });
+            const data = await res.json();
+            btnSpinner.style.display = 'none';
+
+            if (data.success) {
+                renderSparkResults(data);
+            } else {
+                alert("PySpark SQL Error: " + (data.error || "Execution failed"));
+                timeEl.innerText = 'Query error';
+            }
+        } catch (err) {
+            btnSpinner.style.display = 'none';
+            timeEl.innerText = 'Failed';
+            alert("Spark execution request error: " + err);
+        }
+    }
+
+    function renderSparkResults(data) {
+        const timeEl = document.getElementById('spark-exec-time');
+        const rowCountEl = document.getElementById('spark-row-count');
+        const headEl = document.getElementById('spark-table-head');
+        const bodyEl = document.getElementById('spark-table-body');
+        const planEl = document.getElementById('spark-plan-viewer');
+
+        timeEl.innerText = `⚡ Executed in ${data.duration_seconds}s across 9.51M rows`;
+        rowCountEl.innerText = data.row_count || 0;
+
+        if (data.catalyst_plan) {
+            planEl.innerText = data.catalyst_plan;
+        } else {
+            planEl.innerText = "Catalyst physical execution plan available in Spark Web UI (:4040).";
+        }
+
+        headEl.innerHTML = '';
+        (data.columns || []).forEach(col => {
+            const th = document.createElement('th');
+            th.innerText = col;
+            headEl.appendChild(th);
+        });
+
+        bodyEl.innerHTML = '';
+        if (!data.data || data.data.length === 0) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td colspan="${(data.columns || []).length || 1}" style="color: var(--text-muted); text-align: center;">No records returned by Spark.</td>`;
+            bodyEl.appendChild(tr);
+            return;
+        }
+
+        data.data.forEach(row => {
+            const tr = document.createElement('tr');
+            (data.columns || []).forEach(col => {
+                const td = document.createElement('td');
+                let val = row[col];
+                if (typeof val === 'number') {
+                    val = Number.isInteger(val) ? val.toLocaleString() : val.toFixed(2);
+                }
+                td.innerText = val !== null && val !== undefined ? val : 'NULL';
+                tr.appendChild(td);
+            });
+            bodyEl.appendChild(tr);
+        });
+    }
+
+    async function runSparkBenchmark() {
+        const btnSpinner = document.getElementById('btn-bench-spinner');
+        const box = document.getElementById('spark-benchmark-box');
+
+        try {
+            btnSpinner.style.display = 'inline-block';
+            const res = await fetch('/api/spark/benchmark');
+            const data = await res.json();
+            btnSpinner.style.display = 'none';
+
+            if (data.success) {
+                box.style.display = 'block';
+                document.getElementById('bench-uncached').innerText = `${data.uncached_seconds}s`;
+                document.getElementById('bench-cached').innerText = `${data.cached_seconds}s`;
+                document.getElementById('bench-speedup-badge').innerText = `${data.speedup_factor}x FASTER`;
+                document.getElementById('bench-summary').innerText = data.summary;
+            } else {
+                alert("Benchmark Error: " + (data.error || "Benchmark failed"));
+            }
+        } catch (err) {
+            btnSpinner.style.display = 'none';
+            alert("Benchmark failed: " + err);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => loadPreset('diurnal_analysis'), 800);
+    });
+</script>
+{% endblock %}
+

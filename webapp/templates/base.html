@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NASA FIRMS Big Data Analytics & Wildfire Dispatch AI{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+    <!-- Ambient NASA Earth Orbit Background Video -->
+    <div class="video-bg-container">
+        <video autoplay muted loop playsinline id="bgVideo">
+            <source src="/static/videos/earth_orbit.webm" type="video/webm">
+        </video>
+        <div class="video-bg-overlay"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <a href="{{ url_for('index') }}" class="brand">
+            <svg class="nasa-insignia" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="50" r="46" fill="#0B3D91" />
+                <ellipse cx="60" cy="50" rx="49" ry="17" stroke="#FFFFFF" stroke-width="2.6" transform="rotate(-30 60 50)" fill="none" opacity="0.92" />
+                <path d="M19 65 L60 18 L73 35 L44 67 Z" fill="#FC3D21" />
+                <path d="M60 18 L101 65 L76 68 L60 46 Z" fill="#FC3D21" />
+                <circle cx="34" cy="30" r="1.6" fill="#FFFFFF" />
+                <circle cx="48" cy="22" r="1.2" fill="#FFFFFF" />
+                <circle cx="78" cy="26" r="1.8" fill="#FFFFFF" />
+                <circle cx="88" cy="40" r="1.2" fill="#FFFFFF" />
+                <circle cx="42" cy="72" r="1.5" fill="#FFFFFF" />
+                <circle cx="76" cy="74" r="1.4" fill="#FFFFFF" />
+                <circle cx="28" cy="50" r="1.2" fill="#FFFFFF" />
+                <circle cx="92" cy="58" r="1.5" fill="#FFFFFF" />
+                <text x="60" y="58" font-family="'Outfit', 'Helvetica Neue', sans-serif" font-weight="900" font-size="22" fill="#FFFFFF" text-anchor="middle" letter-spacing="2.5">NASA</text>
+            </svg>
+            <div class="brand-text">
+                <h1>NASA FIRMS Wildfire AI & Analytics</h1>
+                <p>Global Fire Hotspot Telemetry | Real-Time Decision Framework (WARD)</p>
+            </div>
+        </a>
+        <div class="nav-badges">
+            <div class="pill-badge" id="spark-status-badge"><span class="dot-amber" id="spark-status-dot"></span> <span id="spark-status-text">PySpark Initializing</span></div>
+            <a href="http://localhost:4040" target="_blank" class="pill-badge" id="spark-ui-btn" style="text-decoration:none; color:#38bdf8; border-color:rgba(56,189,248,0.4);">🌐 Spark Web UI (:4040)</a>
+            <div class="pill-badge" id="badge-records">9,511,402 Records</div>
+            <div class="pill-badge" style="border-color: rgba(168, 85, 247, 0.4); color: #c084fc;">NoSQL Active</div>
+        </div>
+    </header>
+
+    <!-- Multi-Page Feature Navigation -->
+    <nav class="main-nav" aria-label="Feature Navigation">
+        <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'overview' %}active{% endif %}">🏠 Overview</a>
+        <a href="{{ url_for('spark_page') }}" class="nav-link {% if active_page == 'spark' %}active{% endif %}">⚡ Spark SQL Studio</a>
+        <a href="{{ url_for('map_page') }}" class="nav-link {% if active_page == 'map' %}active{% endif %}">🌍 Global Fire Map</a>
+        <a href="{{ url_for('simulator_page') }}" class="nav-link {% if active_page == 'simulator' %}active{% endif %}">🚀 Dispatch Simulator</a>
+        <a href="{{ url_for('protocols_page') }}" class="nav-link {% if active_page == 'protocols' %}active{% endif %}">📋 WARD Protocols</a>
+        <a href="{{ url_for('analytics_page') }}" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">📊 Analytics & Gallery</a>
+        <a href="{{ url_for('models_page') }}" class="nav-link {% if active_page == 'models' %}active{% endif %}">🧠 ML Models</a>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p><strong>NASA FIRMS Big Data Case Study</strong> &bull; Complete Full-Stack Solution</p>
+        <p style="margin-top: 0.4rem; color: #64748b;">PySpark Preprocessing &bull; 9.5M Record Telemetry &bull; Machine Learning Pipeline &bull; NoSQL Backend &bull; WARD Dispatch Framework</p>
+    </footer>
+
+    <script>
+        async function checkSparkStatus(isManual = false) {
+            try {
+                const res = await fetch('/api/spark/status');
+                const data = await res.json();
+
+                const dot = document.getElementById('spark-status-dot');
+                const text = document.getElementById('spark-status-text');
+                const cardDot = document.getElementById('spark-card-dot');
+                const cardText = document.getElementById('val-spark-text');
+                const cardSub = document.getElementById('val-spark-sub');
+                const masterEl = document.getElementById('sp-master');
+                const parEl = document.getElementById('sp-parallelism');
+                const appidEl = document.getElementById('sp-appid');
+                const pill = document.getElementById('spark-parallelism-pill');
+
+                if (data.status === 'ONLINE') {
+                    if (dot) dot.className = 'dot-green';
+                    if (text) text.innerText = `PySpark v${data.spark_version} Online`;
+                    if (cardDot) cardDot.className = 'dot-green';
+                    if (cardText) cardText.innerText = 'ONLINE';
+                    if (cardSub) cardSub.innerText = `Spark v${data.spark_version} • ${data.master} (${data.default_parallelism} Cores)`;
+                    if (masterEl) masterEl.innerText = data.master;
+                    if (parEl) parEl.innerText = `${data.default_parallelism} Virtual Slots`;
+                    if (appidEl) appidEl.innerText = data.app_id || 'app-local-session';
+                    if (pill) pill.innerText = `⚡ ${data.default_parallelism} Cores Online`;
+
+                    if (isManual) {
+                        alert(`PySpark Cluster is ONLINE!\nMaster: ${data.master}\nParallelism: ${data.default_parallelism} slots\nWeb UI: ${data.ui_url}`);
+                    }
+                } else if (data.status === 'INITIALIZING') {
+                    if (dot) dot.className = 'dot-amber';
+                    if (text) text.innerText = 'PySpark Initializing...';
+                    if (cardDot) cardDot.className = 'dot-amber';
+                    if (cardText) cardText.innerText = 'STARTING...';
+                    if (pill) pill.innerText = '⏳ Initializing...';
+                    setTimeout(() => checkSparkStatus(false), 3000);
+                } else {
+                    if (dot) dot.className = 'dot-red';
+                    if (text) text.innerText = 'PySpark Offline';
+                    if (cardDot) cardDot.className = 'dot-red';
+                    if (cardText) cardText.innerText = 'OFFLINE';
+                    if (pill) pill.innerText = '⚠️ Offline';
+                }
+            } catch (err) {
+                console.warn("Could not fetch Spark status:", err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkSparkStatus();
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
+

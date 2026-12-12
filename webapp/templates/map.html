@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Global Fire Map | NASA FIRMS Wildfire AI{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>🌍 Global Earth Satellite Telemetry Map</h2>
+        <p>Live geospatial clustering of satellite fire events sourced from the embedded NoSQL document store</p>
+    </div>
+    <div class="pill-badge" id="map-hotspot-count" style="color: #ff8c00; border-color: rgba(255,140,0,0.4);">
+        Loading hotspots...
+    </div>
+</div>
+
+<div class="card-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+        <!-- Map base-layer switcher -->
+        <div style="display: flex; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); border-radius: 9999px; padding: 2px;">
+            <button type="button" onclick="setMapLayer('satellite')" class="pill-badge btn-map-layer active-layer" id="btnLayer-satellite" style="cursor: pointer; border: none; font-size: 0.75rem; padding: 0.3rem 0.75rem;">🛰️ Globe Satellite</button>
+            <button type="button" onclick="setMapLayer('dark')" class="pill-badge btn-map-layer" id="btnLayer-dark" style="cursor: pointer; border: none; background: transparent; font-size: 0.75rem; padding: 0.3rem 0.75rem;">🌑 Dark Canvas</button>
+            <button type="button" onclick="setMapLayer('osm')" class="pill-badge btn-map-layer" id="btnLayer-osm" style="cursor: pointer; border: none; background: transparent; font-size: 0.75rem; padding: 0.3rem 0.75rem;">🗺️ OpenStreetMap</button>
+        </div>
+
+        <!-- Severity Filter Buttons -->
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <button onclick="filterMap('All')" class="pill-badge" style="cursor: pointer;">All Hotspots</button>
+            <button onclick="filterMap('Extreme')" class="pill-badge" style="cursor: pointer; color: #ff4500; border-color: rgba(255,69,0,0.4);">Extreme (&ge;50 MW)</button>
+            <button onclick="filterMap('High')" class="pill-badge" style="cursor: pointer; color: #f59e0b; border-color: rgba(245,158,11,0.4);">High (20–50 MW)</button>
+            <button onclick="filterMap('Moderate')" class="pill-badge" style="cursor: pointer; color: #facc15; border-color: rgba(250,204,21,0.4);">Moderate (5–20 MW)</button>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <!-- Legend -->
+    <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); font-size: 0.8rem; color: var(--text-muted);">
+        <span style="display: inline-flex; align-items: center; gap: 0.45rem;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #ff2200; display: inline-block;"></span> Tier 0: Extreme (&ge;50 MW)</span>
+        <span style="display: inline-flex; align-items: center; gap: 0.45rem;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #ff8800; display: inline-block;"></span> Tier 1: High (20–50 MW)</span>
+        <span style="display: inline-flex; align-items: center; gap: 0.45rem;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #ffcc00; display: inline-block;"></span> Tier 2: Moderate (5–20 MW)</span>
+        <span style="display: inline-flex; align-items: center; gap: 0.45rem;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981; display: inline-block;"></span> Tier 3: Low (&lt;5 MW)</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let map, markerGroup, allHotspots = [];
+    let tileLayers = {};
+
+    const TILE_PROVIDERS = {
+        dark: {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+            options: {
+                attribution: '&copy; Esri &bull; Earthstar Geographics &bull; NASA FIRMS',
+                maxZoom: 16
+            }
+        },
+        satellite: {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            options: {
+                attribution: '&copy; Esri World Imagery &bull; NASA Earth Data',
+                maxZoom: 18
+            }
+        },
+        osm: {
+            url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }
+        }
+    };
+
+    function initMap() {
+        map = L.map('map', {
+            center: [15, 10],
+            zoom: 2,
+            minZoom: 2,
+            maxZoom: 19,
+            worldCopyJump: true
+        });
+
+        Object.entries(TILE_PROVIDERS).forEach(([name, config]) => {
+            tileLayers[name] = L.tileLayer(config.url, config.options);
+        });
+        setMapLayer('satellite');
+
+        markerGroup = L.layerGroup().addTo(map);
+        loadHotspots();
+    }
+
+    function setMapLayer(name) {
+        Object.values(tileLayers).forEach(layer => map.removeLayer(layer));
+        if (tileLayers[name]) {
+            tileLayers[name].addTo(map);
+        }
+        document.querySelectorAll('.btn-map-layer').forEach(btn => btn.classList.remove('active-layer'));
+        const activeBtn = document.getElementById('btnLayer-' + name);
+        if (activeBtn) activeBtn.classList.add('active-layer');
+    }
+
+    function getColor(frp) {
+        if (frp >= 50) return '#ff2200';
+        if (frp >= 20) return '#ff8800';
+        if (frp >= 5) return '#ffcc00';
+        return '#10b981';
+    }
+
+    async function loadHotspots() {
+        try {
+            const res = await fetch('/api/hotspots?limit=1200');
+            allHotspots = await res.json();
+            renderMarkers(allHotspots);
+        } catch (err) {
+            console.error("Error loading hotspots:", err);
+            document.getElementById('map-hotspot-count').innerText = 'Error loading hotspots';
+        }
+    }
+
+    function renderMarkers(data) {
+        markerGroup.clearLayers();
+        document.getElementById('map-hotspot-count').innerText = `${data.length.toLocaleString()} Active Hotspots Plotted`;
+        data.forEach(pt => {
+            const radius = Math.min(Math.max(pt.frp / 6.0, 3.5), 14);
+            const circle = L.circleMarker([pt.latitude, pt.longitude], {
+                radius: radius,
+                fillColor: getColor(pt.frp),
+                color: '#ffffff',
+                weight: 1,
+                opacity: 0.95,
+                fillOpacity: 0.85
+            });
+            circle.bindPopup(`
+                <div style="font-family: sans-serif; font-size: 12px; color: #111;">
+                    <strong>Lat/Lon:</strong> ${pt.latitude.toFixed(3)}, ${pt.longitude.toFixed(3)}<br>
+                    <strong>FRP:</strong> ${pt.frp.toFixed(2)} MW<br>
+                    <strong>Brightness:</strong> ${pt.brightness ? pt.brightness.toFixed(1) : 'N/A'} K<br>
+                    <strong>Severity:</strong> <span style="font-weight:bold; color:${getColor(pt.frp)}">${pt.severity_tier || 'Hotspot'}</span>
+                </div>
+            `);
+            markerGroup.addLayer(circle);
+        });
+    }
+
+    function filterMap(filterTier) {
+        if (filterTier === 'All') {
+            renderMarkers(allHotspots);
+        } else if (filterTier === 'Extreme') {
+            renderMarkers(allHotspots.filter(h => h.frp >= 50));
+        } else if (filterTier === 'High') {
+            renderMarkers(allHotspots.filter(h => h.frp >= 20 && h.frp < 50));
+        } else if (filterTier === 'Moderate') {
+            renderMarkers(allHotspots.filter(h => h.frp >= 5 && h.frp < 20));
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initMap);
+</script>
+{% endblock %}
+

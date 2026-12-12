@@ -16,48 +16,48 @@
     "confidence_num"
   ],
   "frp_is_excluded_from_features": true,
-  "sample_rows": 50000,
-  "train_rows": 39948,
-  "test_rows": 10052,
+  "sample_rows": 200000,
+  "train_rows": 159826,
+  "test_rows": 40174,
   "class_counts": {
-    "0": 46152,
-    "1": 3848
+    "0": 183918,
+    "1": 16082
   },
   "models_trained": 4,
   "selection_metric": "weighted F1",
-  "best_model": "Gradient-Boosted Trees",
+  "best_model": "Random Forest",
   "models": [
     {
       "model": "Logistic Regression",
-      "accuracy": 0.9210107441305213,
-      "precision_weighted": 0.9112098750080515,
-      "recall_weighted": 0.9210107441305213,
-      "f1": 0.8867112900758755,
-      "training_seconds": 4.355
+      "accuracy": 0.9218399960173247,
+      "precision_weighted": 0.9143598028804318,
+      "recall_weighted": 0.9218399960173246,
+      "f1": 0.88892663780038,
+      "training_seconds": 8.001
     },
     {
       "model": "Decision Tree",
-      "accuracy": 0.921508157580581,
-      "precision_weighted": 0.9009891432326282,
-      "recall_weighted": 0.921508157580581,
-      "f1": 0.9031995126946569,
-      "training_seconds": 3.327
+      "accuracy": 0.9229601234629362,
+      "precision_weighted": 0.9034284574980307,
+      "recall_weighted": 0.9229601234629362,
+      "f1": 0.9027271865912669,
+      "training_seconds": 7.587
     },
     {
       "model": "Random Forest",
-      "accuracy": 0.9269797055312375,
-      "precision_weighted": 0.9150846747886279,
-      "recall_weighted": 0.9269797055312377,
-      "f1": 0.9042227097826359,
-      "training_seconds": 14.408
+      "accuracy": 0.9265943147309205,
+      "precision_weighted": 0.9130375450490344,
+      "recall_weighted": 0.9265943147309206,
+      "f1": 0.904875745910035,
+      "training_seconds": 45.641
     },
     {
       "model": "Gradient-Boosted Trees",
-      "accuracy": 0.9264822920811778,
-      "precision_weighted": 0.9123242487190342,
-      "recall_weighted": 0.9264822920811778,
-      "f1": 0.9049160896343492,
-      "training_seconds": 10.033
+      "accuracy": 0.9262209389157167,
+      "precision_weighted": 0.9123733367347217,
+      "recall_weighted": 0.9262209389157167,
+      "f1": 0.9040293601870149,
+      "training_seconds": 21.56
     }
   ],
   "best_model_confusion_matrix": {
@@ -69,22 +69,22 @@
       [
         0,
         0,
-        9178
+        36685
       ],
       [
         0,
         1,
-        57
+        216
       ],
       [
         1,
         0,
-        682
+        2733
       ],
       [
         1,
         1,
-        135
+        540
       ]
     ]
   }
